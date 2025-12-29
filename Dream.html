@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>DreamTrip — Nordic Travel Design</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- Firebase (v8 compat used because the page uses the firebase.* API) -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-analytics.js"></script>
+
+<script>
+  // Firebase config (moved into the HTML and used by firebase.initializeApp)
+  const firebaseConfig = {
+    apiKey: "AIzaSyDj4eUDRUtGuDDRewxq_j9XshHYlEILa8U",
+    authDomain: "dreamtrip-63095.firebaseapp.com",
+    projectId: "dreamtrip-63095",
+    storageBucket: "dreamtrip-63095.appspot.com",
+    messagingSenderId: "928760473790",
+    appId: "1:928760473790:web:16b4194d1de68c215396ef",
+    measurementId: "G-M0JYRFRWYY"
+  };
+  // initialize firebase (v8 compat)
+  firebase.initializeApp(firebaseConfig);
+  if (firebase.analytics) try { firebase.analytics(); } catch(e) { /* ignore */ }
+</script>
+
+<style>
+:root{
+  --bg:#f7f5f2;
+  --text:#1e1e1e;
+  --muted:#8b8b8b;
+  --line:#e6e2dc;
+  --card:#ffffff;
+  --shadow: 0 16px 40px rgba(0,0,0,.06);
+  --good:#1b7f4b;
+  --warn:#b36a00;
+  --bad:#b00020;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:'Inter',sans-serif;
+  background:var(--bg);color:var(--text)
+}
+header{
+  position:fixed;top:0;width:100%;
+  padding:18px 60px;
+  display:flex;justify-content:space-between;align-items:center;
+  background:rgba(247,245,242,.92);
+  border-bottom:1px solid var(--line);z-index:10;
+  backdrop-filter: blur(10px);
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  cursor:pointer; user-select:none;
+}
+header b{font-family:'Playfair Display',serif;font-size:1.35rem;letter-spacing:.2px}
+.brand small{color:var(--muted);font-weight:500}
+nav{display:flex;align-items:center;gap:18px}
+nav a{
+  cursor:pointer;
+  text-decoration:none;color:var(--text);
+  font-size:.82rem;text-transform:uppercase;
+  letter-spacing:.08em;
+  opacity:.9;
+}
+nav a:hover{opacity:1}
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:20px;height:20px;padding:0 6px;
+  border-radius:999px;
+  background:var(--text); color:var(--bg);
+  font-size:.72rem; margin-left:6px;
+}
+section{max-width:1100px;margin:auto;padding:130px 30px}
+.hidden{display:none}
+
+/* HERO mit Hintergrundbild */
+.hero{
+  height:100vh;
+  display:flex;align-items:center;
+  position:relative;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow: var(--shadow);
+}
+.hero::before{
+  content:"";
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(90deg, rgba(247,245,242,.92) 0%, rgba(247,245,242,.70) 40%, rgba(247,245,242,.10) 100%),
+    url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2200&q=80");
+  background-size:cover;
+  background-position:center;
+  transform:scale(1.02);
+}
+.hero > div{
+  position:relative;
+  padding:56px;
+  max-width:640px;
+}
+.hero h1{font-family:'Playfair Display',serif;font-size:3.15rem;line-height:1.05;margin:0 0 14px}
+.hero p{color:var(--muted);max-width:520px;margin:0 0 18px;line-height:1.6}
+.kicker{
+  display:inline-block;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--muted);
+  margin-bottom:14px;
+}
+
+.btn{
+  margin-top:12px;padding:14px 36px;
+  background:transparent;border:1px solid var(--text);
+  cursor:pointer;text-transform:uppercase;
+  letter-spacing:.1em;
+}
+.btn:hover{background:rgba(30,30,30,.06)}
+.btn.primary{
+  background:var(--text);
+  color:var(--bg);
+}
+.btn.primary:hover{filter:brightness(.95)}
+
+.card{
+  border-top:1px solid var(--line);
+  padding:52px 0;
+}
+.card img{
+  width:100%;border-radius:10px;margin:26px 0;
+  box-shadow: var(--shadow);
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+@media(max-width:860px){
+  header{padding:16px 18px}
+  section{padding:120px 18px}
+  .hero > div{padding:28px}
+  .hero h1{font-size:2.25rem}
+  .grid{grid-template-columns:1fr}
+}
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  box-shadow: var(--shadow);
+}
+.panel h3{margin:0 0 10px;font-family:'Playfair Display',serif}
+.muted{color:var(--muted)}
+hr.sep{border:none;border-top:1px solid var(--line);margin:16px 0}
+
+input,select,textarea{
+  width:100%;padding:14px;
+  border:none;border-bottom:1px solid var(--line);
+  background:transparent;margin:18px 0;
+  font-size:1rem;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--text)}
+label{font-size:.82rem;color:var(--muted);letter-spacing:.02em}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.row{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px}
+.chip{
+  border:1px solid var(--line);
+  padding:10px 12px;border-radius:999px;
+  background:rgba(255,255,255,.6);
+  cursor:pointer; font-size:.9rem;
+}
+.chip:hover{border-color:var(--text)}
+.hint{
+  font-size:.9rem;color:var(--muted);
+  line-height:1.5;margin-top:6px
+}
+.toast{
+  position:fixed;
+  right:18px; bottom:18px;
+  background:var(--text); color:var(--bg);
+  padding:12px 14px; border-radius:12px;
+  box-shadow: var(--shadow);
+  max-width:320px;
+  z-index:99;
+  opacity:0; transform:translateY(8px);
+  transition:all .22s ease;
+}
+.toast.show{opacity:1; transform:translateY(0)}
+.step{color:var(--muted);display:inline-block;margin-right:14px}
+.step.active{color:var(--text);font-weight:600}
+
+/* Admin list */
+.listItem{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px 14px;
+  background:rgba(255,255,255,.65);
+  box-shadow: var(--shadow);
+  margin:10px 0;
+}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 10px;border-radius:999px;
+  border:1px solid var(--line);
+  font-size:.82rem;
+}
+.pill.good{border-color:rgba(27,127,75,.35); color:var(--good)}
+.pill.warn{border-color:rgba(179,106,0,.35); color:var(--warn)}
+.pill.bad{border-color:rgba(176,0,32,.35); color:var(--bad)}
+.small{font-size:.85rem}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:8px}
+.kv div:first-child{color:var(--muted)}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand" onclick="goHome()">
+    <b>DreamTrip</b> <small>Travel Design</small>
+    <span id="adminNotifyWrap" class="hidden">
+      <span class="badge" id="adminBadge">0</span>
+    </span>
+  </div>
+
+  <nav>
+    <a onclick="showPage('home')">Home</a>
+    <a onclick="showPage('inspiration')">Inspiration</a>
+    <a onclick="showPage('booking')">Anfrage</a>
+    <a onclick="showPage('auth')" id="authNav">Login</a>
+    <a onclick="logout()" id="logoutNav" class="hidden">Logout</a>
+  </nav>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<!-- HOME -->
+<section id="home">
+  <div class="hero">
+    <div>
+      <div class="kicker">Nordic Travel Design • persönlich • ruhig • exklusiv</div>
+      <h1>Your journey, designed with intention.</h1>
+      <p>
+        Maßgeschneiderte Reisen – kuratiert nach deinem Stil. Von Strand & Boutique-Resorts
+        bis Naturabenteuer, Kultur-Luxus und Entdecker-Routen.
+      </p>
+      <button class="btn primary" onclick="showPage('booking')">Reisedesign anfragen</button>
+      <button class="btn" onclick="showPage('inspiration')">Inspiration entdecken</button>
+      <div class="hint">Tipp: Nach dem Absenden leitest du dich direkt zur Registrierung/ zum Login weiter.</div>
+    </div>
+  </div>
+</section>
+
+<!-- INSPIRATION -->
+<section id="inspiration" class="hidden">
+  <h2 style="font-family:Playfair Display;margin:0 0 12px">Reiseinspiration</h2>
+  <p class="muted" style="max-width:760px;line-height:1.6;margin-top:0">
+    Hier findest du vollständige Vorschläge (inkl. Länder) – als Startpunkt für dein Reisedesign.
+    Jede Kategorie enthält Ideen für Route, Stimmung und typische Erlebnisse.
+  </p>
+
+  <div class="card">
+    <h3>Strandreisen</h3>
+    <img loading="lazy" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80" alt="Strand">
+    <div class="grid">
+      <div class="panel">
+        <h3>Griechenland • Kykladen</h3>
+        <p class="muted">Santorini + Naxos + Paros. Boutique-Hotels, Sonnenuntergänge, kleine Buchten, Inselhopping.</p>
+        <p class="small"><b>Ideal:</b> 7–10 Tage • <b>Stil:</b> relaxed, romantisch</p>
+      </div>
+      <div class="panel">
+        <h3>Malediven</h3>
+        <p class="muted">Overwater-Villen, privater Transfer, Schnorcheln, Spa-Rituale, “no schedule”-Feeling.</p>
+        <p class="small"><b>Ideal:</b> 6–9 Tage • <b>Stil:</b> ultra ruhig, exklusiv</p>
+      </div>
+      <div class="panel">
+        <h3>Portugal • Algarve & Comporta</h3>
+        <p class="muted">Surfspots, Atlantik-Küste, Beach Clubs, lokale Küche, stylische Hideaways.</p>
+        <p class="small"><b>Ideal:</b> 5–9 Tage • <b>Stil:</b> modern, entspannt</p>
+      </div>
+      <div class="panel">
+        <h3>Thailand • Koh Samui & Koh Phangan</h3>
+        <p class="muted">Tropische Strände, Floating Breakfast, Inselcafés, Ausflüge in Naturparks.</p>
+        <p class="small"><b>Ideal:</b> 10–14 Tage • <b>Stil:</b> warm, vielseitig</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Abenteuer & Natur</h3>
+    <img loading="lazy" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80" alt="Natur">
+    <div class="grid">
+      <div class="panel">
+        <h3>Island</h3>
+        <p class="muted">Roadtrip: Wasserfälle, schwarze Strände, Vulkangebiete, Hot Springs, Nordlichter (saisonal).</p>
+        <p class="small"><b>Ideal:</b> 7–12 Tage • <b>Stil:</b> wild, spektakulär</p>
+      </div>
+      <div class="panel">
+        <h3>Norwegen • Fjorde</h3>
+        <p class="muted">Bergen + Flåm + Geiranger. Scenic Rail, Fjord-Cruise, Hikes, Cabins mit Aussicht.</p>
+        <p class="small"><b>Ideal:</b> 6–10 Tage • <b>Stil:</b> klar, ruhig</p>
+      </div>
+      <div class="panel">
+        <h3>Costa Rica</h3>
+        <p class="muted">Regenwald, Vulkane, Wildlife. Kombination aus Abenteuer & Dschungel-Lodges.</p>
+        <p class="small"><b>Ideal:</b> 10–14 Tage • <b>Stil:</b> aktiv, naturreich</p>
+      </div>
+      <div class="panel">
+        <h3>Neuseeland</h3>
+        <p class="muted">Seen & Berge, epische Landschaften, Wanderrouten, Boutique-Lodges unterwegs.</p>
+        <p class="small"><b>Ideal:</b> 14–21 Tage • <b>Stil:</b> groß, abwechslungsreich</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Luxus & Kultur</h3>
+    <img loading="lazy" src="https://images.unsplash.com/photo-1528701800489-20be3c46e56b?auto=format&fit=crop&w=1600&q=80" alt="Kultur">
+    <div class="grid">
+      <div class="panel">
+        <h3>Italien • Rom & Amalfi</h3>
+        <p class="muted">Kunst, Geschichte, private Guides. Danach Küste, Boottage, Aperitivo bei Sonnenuntergang.</p>
+        <p class="small"><b>Ideal:</b> 8–12 Tage • <b>Stil:</b> elegant, genussvoll</p>
+      </div>
+      <div class="panel">
+        <h3>Frankreich • Paris & Provence</h3>
+        <p class="muted">Galerien, Designhotels, Weinregionen, Märkte. Slow luxury, viel Atmosphäre.</p>
+        <p class="small"><b>Ideal:</b> 7–10 Tage • <b>Stil:</b> stilvoll, ruhig</p>
+      </div>
+      <div class="panel">
+        <h3>Japan • Tokio & Kyoto</h3>
+        <p class="muted">Ryokans, Onsen, Food-Touren, Tempel, moderne Architektur. Perfekt kuratierbar.</p>
+        <p class="small"><b>Ideal:</b> 10–16 Tage • <b>Stil:</b> präzise, inspirierend</p>
+      </div>
+      <div class="panel">
+        <h3>VAE • Dubai & Abu Dhabi</h3>
+        <p class="muted">High-end Hotels, Wüste, Kunst & Museen, Fine Dining – in sehr kurzer Zeit viel “wow”.</p>
+        <p class="small"><b>Ideal:</b> 4–7 Tage • <b>Stil:</b> modern, luxuriös</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Entdecken & Fernweh</h3>
+    <img loading="lazy" src="https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=1600&q=80" alt="Fernweh">
+    <div class="grid">
+      <div class="panel">
+        <h3>Marokko</h3>
+        <p class="muted">Marrakesch + Atlas + Wüste. Riads, Gewürze, Märkte, Sahara-Nacht unter Sternen.</p>
+        <p class="small"><b>Ideal:</b> 7–10 Tage • <b>Stil:</b> sinnlich, kontrastreich</p>
+      </div>
+      <div class="panel">
+        <h3>Peru</h3>
+        <p class="muted">Cusco, Sacred Valley, Machu Picchu. Kultur + Natur, super für besondere Routen.</p>
+        <p class="small"><b>Ideal:</b> 10–14 Tage • <b>Stil:</b> ikonisch, intensiv</p>
+      </div>
+      <div class="panel">
+        <h3>Vietnam</h3>
+        <p class="muted">Street Food, Halong, Hoi An. Mix aus Städten, Natur und Boutique-Hotels.</p>
+        <p class="small"><b>Ideal:</b> 12–16 Tage • <b>Stil:</b> lebendig, authentisch</p>
+      </div>
+      <div class="panel">
+        <h3>Südafrika</h3>
+        <p class="muted">Kapstadt + Winelands + Safari. Großartige Kombination aus Genuss & Abenteuer.</p>
+        <p class="small"><b>Ideal:</b> 10–14 Tage • <b>Stil:</b> spektakulär, vielfältig</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTH -->
+<section id="auth" class="hidden">
+  <h2>Login / Registrierung</h2>
+  <div class="panel" style="max-width:520px">
+    <p class="muted" style="margin-top:0;line-height:1.6">
+      Erstelle jetzt einen Account, damit wir deine Anfrage speichern und du den Status jederzeit sehen kannst.
+    </p>
+    <input id="authEmail" placeholder="E-Mail" autocomplete="email">
+    <input id="authPassword" type="password" placeholder="Passwort" autocomplete="current-password">
+    <div class="row">
+      <button class="btn primary" onclick="login()">Login</button>
+      <button class="btn" onclick="register()">Registrieren</button>
+    </div>
+    <p class="hint">Nach Login wird eine gerade gesendete Anfrage automatisch deinem Account zugeordnet.</p>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking" class="hidden">
+  <h2>Reisedesign anfragen</h2>
+
+  <div class="panel">
+    <form id="bookingForm">
+      <!-- Kontaktdaten zuerst -->
+      <label>Name</label>
+      <input name="name" placeholder="Vor- und Nachname" required>
+
+      <div class="row">
+        <div>
+          <label>E-Mail</label>
+          <input name="email" type="email" placeholder="name@mail.de" required>
+        </div>
+        <div>
+          <label>Telefonnummer</label>
+          <input name="phone" type="tel" placeholder="+49 …" required>
+        </div>
+      </div>
+
+      <!-- Reisetyp NACH Kontaktdaten (wie gewünscht) -->
+      <label>Reisetyp</label>
+      <select name="type" id="tripType" required onchange="renderSuggestions()">
+        <option value="">Bitte auswählen</option>
+        <option>Strand</option>
+        <option>Abenteuer</option>
+        <option>Luxus</option>
+        <option>Entdecken</option>
+      </select>
+
+      <div id="suggestBox" class="hidden">
+        <div class="hint" style="margin-top:6px">
+          Vorschläge passend zur Kategorie (klickbar):
+        </div>
+        <div id="countryChips" class="chips"></div>
+      </div>
+
+      <label>Budget (gesamt, ca.)</label>
+      <input name="budget" id="budgetInput" placeholder="z. B. 2500" inputmode="numeric" oninput="renderBudgetHint()">
+
+      <div id="budgetHint" class="hint"></div>
+
+      <label>Besondere Wünsche</label>
+      <textarea name="specials" placeholder="z. B. Reisedauer, Abflughafen, Hotels, Stil, Aktivitäten, Besonderheiten …" rows="5"></textarea>
+
+      <button class="btn primary" type="submit">Anfrage senden</button>
+      <div class="hint">Nach dem Absenden wirst du zum Login/ zur Registrierung weitergeleitet.</div>
+    </form>
+  </div>
+
+  <div id="process" class="hidden" style="margin-top:18px">
+    <span class="step">Analyse</span>
+    <span class="step">Design</span>
+    <span class="step">Finalisierung</span>
+  </div>
+</section>
+
+<!-- USER ACCOUNT -->
+<section id="account" class="hidden">
+  <h2>Meine Anfragen</h2>
+  <div class="panel">
+    <p class="muted" style="margin-top:0">Hier siehst du alle Reisedesign-Anfragen, die deinem Account zugeordnet sind.</p>
+    <div id="myBookings"></div>
+  </div>
+</section>
+
+<!-- ADMIN PANEL -->
+<section id="adminPanel" class="hidden">
+  <h2>Admin Dashboard</h2>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label>Suche (Name / E-Mail / Land / Wunsch)</label>
+        <input id="adminSearch" placeholder="z. B. Müller, Griechenland, Safari …" oninput="renderAdminList()">
+      </div>
+      <div>
+        <label>Status Filter</label>
+        <select id="adminFilter" onchange="renderAdminList()">
+          <option value="">Alle</option>
+          <option value="Neu">Neu</option>
+          <option value="In Bearbeitung">In Bearbeitung</option>
+          <option value="Rückfrage">Rückfrage</option>
+          <option value="Final">Final</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:6px">
+      <div class="pill" id="countAll">Alle: 0</div>
+      <div class="pill warn" id="countNew">Neu: 0</div>
+      <div class="pill good" id="countFinal">Final: 0</div>
+      <div class="pill bad" id="countUnclaimed">Nicht zugeordnet: 0</div>
+    </div>
+
+    <hr class="sep">
+    <div id="allBookings"></div>
+  </div>
+
+  <p class="hint" style="max-width:900px">
+    Hinweis “Admin E-Mail”: Für echte E-Mails bei neuer Anfrage nutze am besten Firebase Cloud Functions (onCreate Trigger)
+    oder die offizielle Firebase Extension “Trigger Email”. Das ist sicherer als Mail-Versand aus dem Browser.
+  </p>
+</section>
+
+<script>
+/* =========================
+   FIREBASE SETUP (legacy v8 API already initialized above)
+   ========================= */
+const auth = firebase.auth();
+const db   = firebase.firestore();
+
+const ADMIN_EMAIL = "admin@dreamtrip.com";
+
+/* =========================
+   ROUTING / NAV
+   ========================= */
+function showPage(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function goHome(){ showPage("home"); }
+
+/* Toast */
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>t.classList.remove("show"), 2600);
+}
+
+/* =========================
+   AUTH
+   ========================= */
+function register(){
+  const email = authEmail.value.trim();
+  const pass  = authPassword.value;
+  auth.createUserWithEmailAndPassword(email, pass)
+    .then(()=>toast("Account erstellt ✅"))
+    .catch(e=>alert(e.message));
+}
+function login(){
+  const email = authEmail.value.trim();
+  const pass  = authPassword.value;
+  auth.signInWithEmailAndPassword(email, pass)
+    .then(()=>toast("Eingeloggt ✅"))
+    .catch(()=>alert("Login fehlgeschlagen"));
+}
+function logout(){
+  auth.signOut().then(()=>{
+    toast("Ausgeloggt");
+    document.getElementById("logoutNav").classList.add("hidden");
+    document.getElementById("authNav").classList.remove("hidden");
+    document.getElementById("adminNotifyWrap").classList.add("hidden");
+    showPage("home");
+  });
+}
+
+/* =========================
+   INSPIRATION / BOOKING SUGGESTIONS
+   ========================= */
+const SUGGESTIONS = {
+  "Strand": [
+    {country:"Griechenland (Kykladen)", note:"Inselhopping, Boutique-Hotels"},
+    {country:"Malediven", note:"Ultra ruhig, Water-Villas"},
+    {country:"Portugal (Algarve/Comporta)", note:"Atlantik, stylisch"},
+    {country:"Thailand (Koh Samui)", note:"Tropisch, vielseitig"}
+  ],
+  "Abenteuer": [
+    {country:"Island", note:"Roadtrip, Wasserfälle, Hot Springs"},
+    {country:"Norwegen (Fjorde)", note:"Hikes, Cabins, Scenic Views"},
+    {country:"Costa Rica", note:"Regenwald, Wildlife"},
+    {country:"Neuseeland", note:"Seen, Berge, epische Routen"}
+  ],
+  "Luxus": [
+    {country:"Italien (Rom/Amalfi)", note:"Kultur + Küste"},
+    {country:"Frankreich (Paris/Provence)", note:"Genuss, Designhotels"},
+    {country:"Japan (Tokio/Kyoto)", note:"Ryokan, Food, Kultur"},
+    {country:"VAE (Dubai/Abu Dhabi)", note:"Modern, luxuriös"}
+  ],
+  "Entdecken": [
+    {country:"Marokko", note:"Riad, Atlas, Wüste"},
+    {country:"Peru", note:"Machu Picchu, Sacred Valley"},
+    {country:"Vietnam", note:"Kultur, Natur, Food"},
+    {country:"Südafrika", note:"Kapstadt + Safari"}
+  ]
+};
+
+function renderSuggestions(){
+  const type = document.getElementById("tripType").value;
+  const box  = document.getElementById("suggestBox");
+  const chips= document.getElementById("countryChips");
+  chips.innerHTML = "";
+  if(!type){ box.classList.add("hidden"); return; }
+
+  const list = SUGGESTIONS[type] || [];
+  list.forEach(item=>{
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "chip";
+    el.textContent = item.country + " — " + item.note;
+    el.onclick = ()=>{
+      const ta = document.querySelector('textarea[name="specials"]');
+      const add = `\n• Vorschlag: ${item.country} (${item.note})`;
+      if(!ta.value.includes(item.country)) ta.value = (ta.value || "").trim() + add;
+      toast("Vorschlag übernommen ✅");
+    };
+    chips.appendChild(el);
+  });
+
+  box.classList.remove("hidden");
+}
+
+function renderBudgetHint(){
+  const v = (document.getElementById("budgetInput").value || "").replace(/[^\d]/g,"");
+  const n = v ? parseInt(v,10) : 0;
+  const out = document.getElementById("budgetHint");
+
+  if(!n){ out.textContent = ""; return; }
+
+  if(n < 1200){
+    out.textContent = "Budget-Hinweis: Fokus auf Kurztrip / Europa (z. B. Portugal, Griechenland) + gute Deals.";
+  }else if(n < 2500){
+    out.textContent = "Budget-Hinweis: Sehr gut für 7–10 Tage Europa oder günstige Fernstrecken-Optionen (Nebensaison).";
+  }else if(n < 5000){
+    out.textContent = "Budget-Hinweis: Stark für hochwertige Hotels, individuellere Transfers und besondere Aktivitäten.";
+  }else{
+    out.textContent = "Budget-Hinweis: Premium-Planung möglich (Boutique/Luxus, private Guides, besondere Erlebnisse).";
+  }
+}
+
+/* =========================
+   BOOKING FLOW
+   ========================= */
+bookingForm.onsubmit = async (e)=>{
+  e.preventDefault();
+
+  const d = Object.fromEntries(new FormData(bookingForm));
+  d.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+  d.status = "Neu";
+  d.userId = auth.currentUser ? auth.currentUser.uid : null;
+  d.claimed = !!auth.currentUser;
+
+  try{
+    const ref = await db.collection("bookings").add(d);
+    localStorage.setItem("pendingBookingId", ref.id);
+
+    startProcess();
+    bookingForm.reset();
+    document.getElementById("suggestBox").classList.add("hidden");
+    document.getElementById("budgetHint").textContent = "";
+
+    toast("Anfrage gesendet ✅ Bitte Account erstellen / einloggen.");
+    showPage("auth");
+  }catch(err){
+    alert("Fehler beim Senden: " + err.message);
+  }
+};
+
+function startProcess(){
+  process.classList.remove("hidden");
+  const s=[...document.querySelectorAll(".step")];
+  let i=0;
+  const t=setInterval(()=>{
+    if(i>0)s[i-1].classList.remove("active");
+    if(i<s.length){s[i].classList.add("active");i++}
+    else clearInterval(t);
+  },700);
+}
+
+/* =========================
+   AUTH STATE + CLAIM PENDING BOOKING
+   ========================= */
+auth.onAuthStateChanged(async (user)=>{
+  const logoutNav = document.getElementById("logoutNav");
+  const authNav   = document.getElementById("authNav");
+
+  if(!user){
+    logoutNav.classList.add("hidden");
+    authNav.classList.remove("hidden");
+    return;
+  }
+
+  logoutNav.classList.remove("hidden");
+  authNav.classList.add("hidden");
+
+  const pendingId = localStorage.getItem("pendingBookingId");
+  if(pendingId){
+    try{
+      const doc = await db.collection("bookings").doc(pendingId).get();
+      if(doc.exists){
+        const data = doc.data();
+        if(!data.userId){
+          await db.collection("bookings").doc(pendingId).update({
+            userId: user.uid,
+            claimed: true,
+            claimedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          toast("Deine Anfrage wurde deinem Account zugeordnet ✅");
+        }
+      }
+    }catch(e){
+      // still ok
+    }finally{
+      localStorage.removeItem("pendingBookingId");
+    }
+  }
+
+  if(user.email === ADMIN_EMAIL){
+    showPage("adminPanel");
+    loadAllBookingsAdmin();
+    document.getElementById("adminNotifyWrap").classList.remove("hidden");
+  }else{
+    showPage("account");
+    loadMyBookings(user.uid);
+  }
+});
+
+/* =========================
+   USER BOOKINGS
+   ========================= */
+function loadMyBookings(uid){
+  db.collection("bookings")
+    .where("userId","==",uid)
+    .orderBy("createdAt","desc")
+    .onSnapshot(s=>{
+      myBookings.innerHTML="";
+      if(s.empty){
+        myBookings.innerHTML = `<p class="muted">Noch keine Anfragen.</p>`;
+        return;
+      }
+      s.forEach(d=>{
+        const b=d.data();
+        myBookings.innerHTML += `
+          <div class="listItem">
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <b>${escapeHtml(b.type || "Reise")}</b>
+              <span class="pill ${pillClass(b.status)}">${escapeHtml(b.status || "—")}</span>
+            </div>
+            <div class="muted small" style="margin-top:6px">
+              Budget: ${escapeHtml(b.budget || "—")} € · Kontakt: ${escapeHtml(b.email || "—")}
+            </div>
+            <div class="small" style="margin-top:8px;line-height:1.5">
+              ${escapeHtml(b.specials || "").replace(/\n/g,"<br>")}
+            </div>
+          </div>
+        `;
+      });
+    });
+}
+
+/* =========================
+   ADMIN BOOKINGS + NOTIFICATIONS + STATUS UPDATE
+   ========================= */
+let __adminCache = [];
+let __seen = new Set();
+
+function loadAllBookingsAdmin(){
+  db.collection("bookings")
+    .orderBy("createdAt","desc")
+    .onSnapshot(s=>{
+      __adminCache = [];
+      let newCount = 0;
+      let finalCount = 0;
+      let unclaimed = 0;
+
+      s.forEach(doc=>{
+        const b = doc.data();
+        b.id = doc.id;
+        __adminCache.push(b);
+
+        if((b.status||"Neu") === "Neu") newCount++;
+        if((b.status||"") === "Final") finalCount++;
+        if(!b.userId) unclaimed++;
+
+        if(!__seen.has(doc.id)){
+          __seen.add(doc.id);
+        }
+      });
+
+      document.getElementById("adminBadge").textContent = String(newCount);
+
+      document.getElementById("countAll").textContent = `Alle: ${__adminCache.length}`;
+      document.getElementById("countNew").textContent = `Neu: ${newCount}`;
+      document.getElementById("countFinal").textContent = `Final: ${finalCount}`;
+      document.getElementById("countUnclaimed").textContent = `Nicht zugeordnet: ${unclaimed}`;
+
+      renderAdminList();
+
+      if(__adminCache.length > 0 && window.__adminLoadedOnce){
+        toast("Neue Anfrage eingegangen 📩");
+      }
+      window.__adminLoadedOnce = true;
+    });
+}
+
+function renderAdminList(){
+  const q = (document.getElementById("adminSearch").value || "").toLowerCase().trim();
+  const f = document.getElementById("adminFilter").value;
+
+  const list = __adminCache.filter(b=>{
+    const hay = [
+      b.name, b.email, b.phone, b.type, b.budget, b.specials
+    ].join(" ").toLowerCase();
+
+    const matchQ = !q || hay.includes(q);
+    const matchF = !f || (b.status||"Neu") === f;
+    return matchQ && matchF;
+  });
+
+  const wrap = document.getElementById("allBookings");
+  wrap.innerHTML = "";
+
+  if(list.length === 0){
+    wrap.innerHTML = `<p class="muted">Keine Treffer.</p>`;
+    return;
+  }
+
+  list.forEach(b=>{
+    wrap.innerHTML += `
+      <div class="listItem">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+          <b>${escapeHtml(b.name || "—")}</b>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <span class="pill ${pillClass(b.status)}">${escapeHtml(b.status || "Neu")}</span>
+            <select onchange="updateStatus('${b.id}', this.value)" style="padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.75)">
+              ${statusOptions(b.status || "Neu")}
+            </select>
+          </div>
+        </div>
+
+        <div class="kv small" style="margin-top:10px">
+          <div>Kontakt</div><div>${escapeHtml(b.email || "—")} · ${escapeHtml(b.phone || "—")}</div>
+          <div>Reisetyp</div><div>${escapeHtml(b.type || "—")}</div>
+          <div>Budget</div><div>${escapeHtml(b.budget || "—")} €</div>
+          <div>Zugeordnet</div><div>${b.userId ? "✅ Account" : "❗ nicht zugeordnet"}</div>
+        </div>
+
+        <div class="small" style="margin-top:10px;line-height:1.5">
+          <b>Wünsche</b><br>
+          ${escapeHtml(b.specials || "-").replace(/\n/g,"<br>")}
+        </div>
+      </div>
+    `;
+  });
+}
+
+function statusOptions(current){
+  const opts = ["Neu","In Bearbeitung","Rückfrage","Final"];
+  return opts.map(o=>`<option ${o===current?"selected":""}>${o}</option>`).join("");
+}
+function updateStatus(id, status){
+  db.collection("bookings").doc(id).update({status})
+    .then(()=>toast("Status aktualisiert ✅"))
+    .catch(e=>alert(e.message));
+}
+
+/* =========================
+   HELPERS
+   ========================= */
+function pillClass(status){
+  if(status === "Final") return "good";
+  if(status === "Rückfrage") return "warn";
+  if(status === "In Bearbeitung") return "warn";
+  return "bad";
+}
+function escapeHtml(str){
+  str = String(str ?? "");
+  return str
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/* Default */
+showPage("home");
+</script>
+
+</body>
+</html>
